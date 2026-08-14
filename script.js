@@ -1,29 +1,66 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-  // Scroll reveal animation
-  const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-  };
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-      }
+  // ── Loading screen ──────────────────────────────────
+  const loader = document.getElementById('loader');
+  if (loader) {
+    window.addEventListener('load', () => {
+      setTimeout(() => loader.classList.add('hidden'), 400);
     });
-  }, observerOptions);
+  }
 
-  document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
+  // Page fade-in
+  document.body.classList.remove('page-hidden');
+  document.body.classList.add('page-visible');
 
-  // Experience cards — click to open link
-  document.querySelectorAll('.experience[data-github]').forEach(card => {
-    card.addEventListener('click', () => {
-      window.open(card.dataset.github, '_blank');
+  // ── Dark mode ───────────────────────────────────────
+  const savedTheme = localStorage.getItem('portfolio-theme') || 'light';
+  if (savedTheme === 'dark') document.body.classList.add('dark');
+
+  document.querySelectorAll('[data-theme-toggle], #dark-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      localStorage.setItem('portfolio-theme', isDark ? 'dark' : 'light');
+      updateThemeButtons(isDark);
     });
   });
 
-  // Project carousel — 3D coverflow
+  // Legacy theme-switcher buttons (light/dark map)
+  document.querySelectorAll('.theme-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const theme = btn.dataset.theme;
+      // treat "purple" / default as dark, "pokemon" as light
+      const isDark = (theme === 'purple');
+      document.body.classList.toggle('dark', isDark);
+      localStorage.setItem('portfolio-theme', isDark ? 'dark' : 'light');
+      document.querySelectorAll('.theme-btn').forEach(b =>
+        b.classList.toggle('active', b.dataset.theme === theme)
+      );
+    });
+  });
+
+  function updateThemeButtons(isDark) {
+    document.querySelectorAll('.theme-btn').forEach(b => {
+      b.classList.toggle('active', isDark
+        ? b.dataset.theme === 'purple'
+        : b.dataset.theme === 'pokemon'
+      );
+    });
+  }
+
+  // ── Scroll reveal ───────────────────────────────────
+  const observer = new IntersectionObserver(
+    entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+    { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
+  );
+  document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
+
+  // ── Experience cards — click to open link ───────────
+  document.querySelectorAll('.experience[data-github]').forEach(card => {
+    card.addEventListener('click', () => window.open(card.dataset.github, '_blank'));
+  });
+
+  // ── Project carousel — 3D coverflow ─────────────────
   const track = document.querySelector('.carousel-track');
   if (track) {
     const cards = Array.from(track.querySelectorAll('.project-card'));
@@ -35,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function positionCards() {
       cards.forEach((card, i) => {
         let pos = i - current;
-        if (pos > Math.floor(total / 2))  pos -= total;
+        if (pos >  Math.floor(total / 2)) pos -= total;
         if (pos < -Math.floor(total / 2)) pos += total;
         card.dataset.pos = Math.max(-3, Math.min(3, pos));
       });
@@ -64,10 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const card = e.target.closest('.project-card');
       if (!card) return;
       const pos = parseInt(card.dataset.pos);
-      if (pos !== 0) {
-        e.preventDefault();
-        goTo(current + pos);
-      }
+      if (pos !== 0) { e.preventDefault(); goTo(current + pos); }
     });
 
     let startX = 0;
@@ -79,30 +113,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     track.addEventListener('mouseenter', () => clearInterval(autoTimer));
     track.addEventListener('mouseleave', () => resetAuto());
-  }
-
-  // Theme switcher
-  const savedTheme = localStorage.getItem('portfolio-theme') || 'pokemon';
-  applyTheme(savedTheme);
-
-  document.querySelectorAll('.theme-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const theme = btn.dataset.theme;
-      applyTheme(theme);
-      localStorage.setItem('portfolio-theme', theme);
-    });
-  });
-
-  function applyTheme(theme) {
-    document.body.classList.remove('theme-purple', 'theme-gold', 'theme-pokemon');
-    if (theme === 'purple') {
-      document.body.classList.add('theme-purple');
-    } else if (theme === 'pokemon') {
-      document.body.classList.add('theme-pokemon');
-    }
-    document.querySelectorAll('.theme-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.theme === theme);
-    });
   }
 
 });
