@@ -1046,6 +1046,13 @@ body.dark .theme-btn:hover { background: rgba(255,255,255,0.05); }
   padding: 2rem;
 }
 
+.blog-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-card);
+}
+
 .blog-post-footer {
   margin-top: 3rem;
   padding-top: 2rem;
