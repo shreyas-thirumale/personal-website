@@ -48,7 +48,82 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ── Scroll reveal ───────────────────────────────────
+  // ── Tag Sphere ──────────────────────────────────────
+  const sphereEl = document.getElementById('tagSphere');
+  if (sphereEl) {
+    const chars = '/'.split('');
+    const tags = [];
+    for (let i = 0; i < 120; i++) {
+      tags.push('/');
+    }
+
+    const RADIUS = 160;
+    let angleX = 0.003;
+    let angleY = 0.006;
+    let mx = 0, my = 0;
+    let isHovered = false;
+
+    // Distribute tags evenly on a sphere using Fibonacci lattice
+    const items = tags.map((text, i) => {
+      const el = document.createElement('span');
+      el.className = 'tag';
+      el.textContent = text;
+      sphereEl.appendChild(el);
+
+      const phi   = Math.acos(1 - (2 * (i + 0.5)) / tags.length);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+
+      return {
+        el,
+        x: RADIUS * Math.sin(phi) * Math.cos(theta),
+        y: RADIUS * Math.sin(phi) * Math.sin(theta),
+        z: RADIUS * Math.cos(phi),
+      };
+    });
+
+    // Rotation state as a matrix
+    let rotX = 0, rotY = 0;
+
+    function render() {
+      rotX += isHovered ? my * 0.0008 : angleX;
+      rotY += isHovered ? mx * 0.0008 : angleY;
+
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+
+      items.forEach(({ el, x, y, z }) => {
+        // Rotate around Y then X
+        const x1 = x * cosY + z * sinY;
+        const z1 = -x * sinY + z * cosY;
+        const y1 = y * cosX - z1 * sinX;
+        const z2 = y * sinX + z1 * cosX;
+
+        const scale = (z2 + RADIUS * 2) / (RADIUS * 3);
+        const cx = sphereEl.offsetWidth  / 2;
+        const cy = sphereEl.offsetHeight / 2;
+
+        el.style.left = `${cx + x1 - el.offsetWidth / 2}px`;
+        el.style.top  = `${cy + y1 - el.offsetHeight / 2}px`;
+        el.style.opacity   = (scale * 0.85 + 0.15).toFixed(3);
+        el.style.fontSize  = `${(scale * 0.5 + 0.85).toFixed(3)}rem`;
+        el.style.zIndex    = Math.round(scale * 100);
+      });
+
+      requestAnimationFrame(render);
+    }
+
+    sphereEl.addEventListener('mousemove', e => {
+      const r = sphereEl.getBoundingClientRect();
+      mx = e.clientX - r.left - r.width  / 2;
+      my = e.clientY - r.top  - r.height / 2;
+    });
+    sphereEl.addEventListener('mouseenter', () => { isHovered = true; });
+    sphereEl.addEventListener('mouseleave', () => { isHovered = false; mx = 0; my = 0; });
+
+    render();
+  }
+
+
   const observer = new IntersectionObserver(
     entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
     { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
