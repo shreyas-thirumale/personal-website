@@ -283,6 +283,7 @@ nav a.active {
   #hero { flex-direction: column; text-align: center; padding: 4rem 2rem; }
   .hero-text p { margin-left: auto; margin-right: auto; }
   .tag-sphere { width: 240px; height: 240px; }
+  .hero-headshot { width: 240px; height: 240px; }
 }
 
 /* ─── Sections ──────────────────────────────────────── */
